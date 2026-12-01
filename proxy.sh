@@ -78,11 +78,11 @@ compose() {
 
 running() { [ -n "$(compose ps -q --status running nginx-proxy 2>/dev/null)" ]; }
 
-routed_nodes() {  # "<container> https://<host><path>" for every container nginx-proxy routes
+routed_nodes() {  # "<container> https://<host><path>/" (trailing /: the API answers there) for every container nginx-proxy routes
     local c
     for c in $("${DOCKER[@]}" network inspect "$PROXY_NET" -f '{{range .Containers}}{{.Name}} {{end}}' 2>/dev/null); do
         "${DOCKER[@]}" inspect "$c" -f '{{range .Config.Env}}{{println .}}{{end}}' \
-            | awk -v c="$c" -F= '$1=="VIRTUAL_HOST"{h=$2} $1=="VIRTUAL_PATH"{p=$2} END{if(h!="") print c, "https://" h (p=="/"?"":p)}'
+            | awk -v c="$c" -F= '$1=="VIRTUAL_HOST"{h=$2} $1=="VIRTUAL_PATH"{p=$2} END{if(h!="") print c, "https://" h (p=="/"?"":p) "/"}'
     done
 }
 
@@ -132,7 +132,7 @@ show_nodes() {
     while read -r c url; do
         err=$(mktemp)
         code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 -X POST -H 'Content-Type: application/json' \
-            -d '{}' "$url/datasets" 2>"$err" || true)
+            -d '{}' "${url}datasets" 2>"$err" || true)
         if [ "$code" = 000 ] || [ -z "$code" ]; then
             code="no answer: $(tail -n 1 "$err" | sed 's/^curl: ([0-9]*) //')"
         fi
