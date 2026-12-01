@@ -40,7 +40,7 @@ def instances():
 
 
 def read_conf(name):
-    """The KEY=VALUE lines of <name>.conf (the shell syntax nb-node.sh sources)."""
+    """The KEY=VALUE lines of <name>.conf (the shell syntax node.sh sources)."""
     conf = {}
     for line in (HERE / f"{name}.conf").read_text().splitlines():
         line = line.strip()
@@ -87,7 +87,7 @@ def show_instance(name, query):
     except (urllib.error.URLError, OSError) as error:
         reason = getattr(error, "reason", error)
         print(f"   The node does not answer on port {port} ({reason}).")
-        print(f"   Check it with: bash nb-node.sh status {name}")
+        print(f"   Check it with: bash node.sh status {name}")
         return False
 
     if not datasets:

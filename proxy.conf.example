@@ -1,4 +1,4 @@
-# Config of nb-proxy.sh, the shared HTTPS proxy of the public nodes. Copy it next to the script as proxy.conf
+# Config of proxy.sh, the shared HTTPS proxy of the public nodes. Copy it next to the script as proxy.conf
 #   cp proxy.conf.example proxy.conf
 
 # email of the Let's Encrypt account: expiry warnings if renewals fail (recommended)

@@ -8,15 +8,15 @@ These scripts run one [Neurobagel](https://neurobagel.org) node per Shanoir inst
 **OFSEP**) on one VM, and can publish them over HTTPS so that the public query tool
 ([query.neurobagel.org](https://query.neurobagel.org)) searches them.
 
-Every day, for each instance, `nb-node.sh` downloads the studies the Shanoir instance exports to Neurobagel,
+Every day, for each instance, `node.sh` downloads the studies the Shanoir instance exports to Neurobagel,
 turns them into Neurobagel JSONLD files with the `bagel` CLI, and reloads the instance's node (GraphDB +
 API) if the data changed.
 
 | File | Role |
 |---|---|
-| `nb-node.sh` | Installs, syncs and manages the node of an instance |
+| `node.sh` | Installs, syncs and manages the node of an instance |
 | `node.conf.example` | Template of an instance config |
-| `nb-proxy.sh` | Runs the HTTPS proxy shared by the public nodes (nginx-proxy + Let's Encrypt) |
+| `proxy.sh` | Runs the HTTPS proxy shared by the public nodes (nginx-proxy + Let's Encrypt) |
 | `proxy.conf.example` | Template of the proxy config |
 | `query.py` | Queries the nodes, for checks |
 
@@ -64,15 +64,15 @@ NB_NAPI_BASE_PATH=                         # same, e.g. /node --> https://neurob
 **2. Install, load the data, schedule the daily sync**
 
 ```bash
-bash nb-node.sh install neurinfo
-bash nb-node.sh sync neurinfo
-bash nb-node.sh cron-install neurinfo
+bash node.sh install neurinfo
+bash node.sh sync neurinfo
+bash node.sh cron-install neurinfo
 ```
 
 **3. Check**
 
 ```bash
-bash nb-node.sh status neurinfo
+bash node.sh status neurinfo
 python3 query.py neurinfo
 ```
 
@@ -86,7 +86,7 @@ its own path of the same domain, e.g. `https://neurobagel.irisa.fr/node`.
 > **Why a separate proxy for a single node?** Only the Neurinfo node is public today, so the proxy could simply
 > run from that node's own recipes folder, with the recipes' `docker-compose.proxy.yml`
 > ([Neurobagel production docs](https://neurobagel.org/user_guide/production_deployment/#proxy-server)).
-> It runs instead from its own recipes clone (`proxy/`, managed by `nb-proxy.sh`), on purpose, for
+> It runs instead from its own recipes clone (`proxy/`, managed by `proxy.sh`), on purpose, for
 > future scaling, i.e. publishing more Neurobagel nodes later (e.g. one for OFSEP):
 >
 > - **One proxy for every node.** Only one program can listen on ports 80 and 443, so all public nodes must
@@ -109,7 +109,7 @@ its own path of the same domain, e.g. `https://neurobagel.irisa.fr/node`.
 
 ```bash
 cp proxy.conf.example proxy.conf   # Let's Encrypt email, image versions
-bash nb-proxy.sh up
+bash proxy.sh up
 ```
 
 **2. Publish the node**: set in `neurinfo.conf`:
@@ -122,13 +122,13 @@ NB_NAPI_BASE_PATH=/node                    # unique per instance
 then reload it:
 
 ```bash
-bash nb-node.sh sync neurinfo --force
+bash node.sh sync neurinfo --force
 ```
 
 **3. Check**
 
 ```bash
-bash nb-proxy.sh status                    # each public node should answer 200
+bash proxy.sh status                    # each public node should answer 200
 ```
 
 The first certificate can take a few minutes. Then `https://neurobagel.irisa.fr/node/docs` must open
@@ -176,7 +176,7 @@ sync.
 
 ## Commands
 
-`bash nb-node.sh <command> <instance>`:
+`bash node.sh <command> <instance>`:
 
 | Command | Description |
 |---|---|
@@ -190,7 +190,7 @@ sync.
 | `wipe` | Stops the node and deletes its database; the next `sync` reloads it |
 | `uninstall` | Removes the instance completely: cron, containers, volumes, recipes, data, state, config (`--yes`: no prompt) |
 
-`bash nb-proxy.sh <command>`:
+`bash proxy.sh <command>`:
 
 | Command | Description |
 |---|---|
@@ -200,10 +200,10 @@ sync.
 | `down` | Stops the proxy and keeps its certificates: public nodes go offline but keep running |
 | `uninstall` | Removes the proxy, its certificates and its `proxy/` folder; refused while a node uses it (`--yes`: no prompt) |
 
-`bash nb-node.sh --help` and `bash nb-proxy.sh --help` (or `-h`) print the full usage of each script.
+`bash node.sh --help` and `bash proxy.sh --help` (or `-h`) print the full usage of each script.
 
 `sync` exits with `0` (success or nothing to do), `1` (error, the node is left as it was) or `2` (reloaded,
-but some studies failed to build). Its log is `nodes/<instance>/state/nb-node.log`.
+but some studies failed to build). Its log is `nodes/<instance>/state/node.log`.
 
 ## Querying the nodes
 
@@ -218,7 +218,7 @@ python3 query.py --help
 
 ```
 shanoir-neurobagel/
-├── nb-node.sh, nb-proxy.sh, query.py, *.example
+├── node.sh, proxy.sh, query.py, *.example
 ├── neurinfo.conf         config + secret (chmod 600)
 ├── proxy.conf            proxy config (public nodes)
 ├── nodes/
