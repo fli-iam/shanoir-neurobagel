@@ -194,7 +194,7 @@ rm_any() {
 # ---------------------------------------------------------------- install
 
 latest_tag() {
-    git ls-remote --tags --refs --sort=-v:refname "$1" | head -1 | sed 's|.*refs/tags/||'
+    git ls-remote --tags --refs --sort=-v:refname "$1" | sed -n '1s|.*refs/tags/||p'  # no head: SIGPIPE + pipefail
 }
 
 cmd_install() {
@@ -210,7 +210,7 @@ cmd_install() {
         git -c advice.detachedHead=false clone -q --depth 1 --branch "$tag" https://github.com/neurobagel/recipes.git "$RECIPES"
     fi
 
-    if ss -tln 2>/dev/null | grep -qE "127\.0\.0\.1:$API_PORT\b|\*:$API_PORT\b|0\.0\.0\.0:$API_PORT\b" \
+    if grep -qE "127\.0\.0\.1:$API_PORT\b|\*:$API_PORT\b|0\.0\.0\.0:$API_PORT\b" <<< "$(ss -tln 2>/dev/null)" \
         && [ -z "$(compose ps -q api 2>/dev/null)" ]; then
         die "port $API_PORT is already used (another instance?): set a different API_PORT in $CONF"
     fi

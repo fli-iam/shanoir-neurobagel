@@ -87,7 +87,7 @@ routed_nodes() {  # "<container> https://<host><path>" for every container nginx
 }
 
 latest_tag() {
-    git ls-remote --tags --refs --sort=-v:refname "$1" | head -1 | sed 's|.*refs/tags/||'
+    git ls-remote --tags --refs --sort=-v:refname "$1" | sed -n '1s|.*refs/tags/||p'  # no head: SIGPIPE + pipefail
 }
 
 cmd_up() {
@@ -102,15 +102,17 @@ cmd_up() {
         git -c advice.detachedHead=false clone -q --depth 1 --branch "$tag" https://github.com/neurobagel/recipes.git "$RECIPES"
     fi
     [ -f "$RECIPES/docker-compose.proxy.yml" ] || die "$RECIPES has no docker-compose.proxy.yml (recipes release too old?)"
-    local svc
+    local services svc  # captured first: 'compose ... | grep -q' fails at random under pipefail (SIGPIPE)
+    services=$(cd "$RECIPES" && "${DOCKER[@]}" compose -f docker-compose.proxy.yml config --services) \
+        || die "docker compose cannot read $RECIPES/docker-compose.proxy.yml"
     for svc in nginx-proxy acme-companion; do
-        (cd "$RECIPES" && "${DOCKER[@]}" compose -f docker-compose.proxy.yml config --services) | grep -qx "$svc" \
+        grep -qx "$svc" <<< "$services" \
             || die "no '$svc' service in $RECIPES/docker-compose.proxy.yml: this script needs updating for that recipes release"
     done
     local_compose > "$LOCAL_COMPOSE"
     [ -n "$LETSENCRYPT_EMAIL" ] || log "WARNING: no LETSENCRYPT_EMAIL in $CONF: no warning from Let's Encrypt if renewals fail"
 
-    if ! running && ss -tln 2>/dev/null | grep -qE ':(80|443)\s'; then
+    if ! running && grep -qE ':(80|443)\s' <<< "$(ss -tln 2>/dev/null)"; then
         die "port 80 or 443 is already used on this machine (another web server?): free them for the proxy"
     fi
     log "starting nginx-proxy $NGINX_PROXY_TAG and acme-companion $ACME_COMPANION_TAG..."
