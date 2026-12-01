@@ -35,7 +35,8 @@ On the Shanoir instance: a Keycloak client in the `shanoir-ng` realm (e.g. `neur
 
 ## Install a node
 
-Copy the scripts to the VM (e.g. into your home directory), then:
+Clone this repository on the VM (e.g. into `~/shanoir-neurobagel`) and run everything from it: the configs and
+all the files the scripts generate stay inside that folder. Then:
 
 **1. Write the config**
 
@@ -85,7 +86,7 @@ its own path of the same domain, e.g. `https://neurobagel.irisa.fr/node`.
 > **Why a separate proxy for a single node?** Only the Neurinfo node is public today, so the proxy could simply
 > run from that node's own recipes folder, with the recipes' `docker-compose.proxy.yml`
 > ([Neurobagel production docs](https://neurobagel.org/user_guide/production_deployment/#proxy-server)).
-> It runs instead from its own recipes clone (`~/neurobagel-proxy`, managed by `nb-proxy.sh`), on purpose, for
+> It runs instead from its own recipes clone (`proxy/`, managed by `nb-proxy.sh`), on purpose, for
 > future scaling, i.e. publishing more Neurobagel nodes later (e.g. one for OFSEP):
 >
 > - **One proxy for every node.** Only one program can listen on ports 80 and 443, so all public nodes must
@@ -162,7 +163,7 @@ it from the federation.
 | `NB_NAPI_BASE_PATH` | empty | Public path on that domain, e.g. `/node`; unique per instance |
 
 The node settings (`NB_RETURN_AGG` and below) are written by the script into
-`~/neurobagel-<instance>/recipes/.env`: edit the config, never that `.env`. A change is applied at the next
+`nodes/<instance>/recipes/.env`: edit the config, never that `.env`. A change is applied at the next
 sync.
 
 ### Proxy config (`nb-proxy.conf`)
@@ -197,12 +198,12 @@ sync.
 | `status` | Containers, routed nodes and the HTTP code of each public URL (`200` = OK) |
 | `logs` | Last logs of nginx-proxy and acme-companion (routing, certificates) |
 | `down` | Stops the proxy and keeps its certificates: public nodes go offline but keep running |
-| `uninstall` | Removes the proxy, its certificates and `~/neurobagel-proxy`; refused while a node uses it (`--yes`: no prompt) |
+| `uninstall` | Removes the proxy, its certificates and its `proxy/` folder; refused while a node uses it (`--yes`: no prompt) |
 
 `bash nb-node.sh --help` and `bash nb-proxy.sh --help` (or `-h`) print the full usage of each script.
 
 `sync` exits with `0` (success or nothing to do), `1` (error, the node is left as it was) or `2` (reloaded,
-but some studies failed to build). Its log is `~/neurobagel-<instance>/state/nb-node.log`.
+but some studies failed to build). Its log is `nodes/<instance>/state/nb-node.log`.
 
 ## Querying the nodes
 
@@ -216,13 +217,17 @@ python3 query.py --help
 ## Files on the VM
 
 ```
-~/
+shanoir-neurobagel/
 ├── nb-node.sh, nb-proxy.sh, query.py, *.example
-├── nb-neurinfo.conf          config + secret (chmod 600)
-├── nb-proxy.conf             proxy config (public nodes only)
-├── neurobagel-neurinfo/
-│   ├── recipes/              neurobagel/recipes clone, generated .env, GraphDB passwords
-│   ├── data/                 JSONLD files served by the node
-│   └── state/                private: sync log, last downloaded files
-└── neurobagel-proxy/         proxy (recipes clone), only for public nodes
+├── nb-neurinfo.conf      config + secret (chmod 600)
+├── nb-proxy.conf         proxy config (public nodes)
+├── nodes/
+│   └── neurinfo/
+│       ├── recipes/      recipes clone, .env, passwords
+│       ├── data/         JSONLD files served
+│       └── state/        private: sync log, last inputs
+└── proxy/                proxy recipes clone (public)
 ```
+
+The configs (`nb-*.conf`), `nodes/` and `proxy/` are git-ignored, so `git pull` updates the scripts without
+touching them.
