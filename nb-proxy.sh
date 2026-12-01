@@ -3,15 +3,15 @@
 # (Let's Encrypt), from the neurobagel/recipes docker-compose.proxy.yml. One proxy serves every instance.
 #
 #   bash nb-proxy.sh --help      # this help
-#   bash nb-proxy.sh up          # install if needed (recipes clone), then start or update the proxy from nb-proxy.conf
+#   bash nb-proxy.sh up          # install if needed (recipes clone), then start or update the proxy from proxy.conf
 #   bash nb-proxy.sh status      # containers, routed nodes and the HTTP code of each public URL (200 = OK)
 #   bash nb-proxy.sh logs        # last 100 log lines of nginx-proxy and of acme-companion (routing, certificates)
 #   bash nb-proxy.sh down        # stop the proxy, keep its certificates: public nodes go offline, but keep running
 #   bash nb-proxy.sh uninstall   # remove the proxy, its certificates and its proxy/ folder (no node may use it; --yes: no prompt)
 #
-# Config: nb-proxy.conf next to this script, see nb-proxy.conf.example (NGINX_PROXY_TAG and ACME_COMPANION_TAG required).
+# Config: proxy.conf next to this script, see proxy.conf.example (NGINX_PROXY_TAG and ACME_COMPANION_TAG required).
 # Folder: proxy/ next to this script = recipes clone + compose.local.yml. Compose project: shanoir_nb_proxy.
-# It creates the docker network NB_proxynet. A node joins it when its nb-<instance>.conf sets NB_NAPI_DOMAIN:
+# It creates the docker network NB_proxynet. A node joins it when its <instance>.conf sets NB_NAPI_DOMAIN:
 # nginx-proxy routes https://<NB_NAPI_DOMAIN><NB_NAPI_BASE_PATH> (e.g. https://neurobagel.irisa.fr/node) to it and
 # acme-companion gets the certificate.
 #
@@ -23,7 +23,7 @@ export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SELF="$HERE/$(basename "$0")"
-CONF="$HERE/nb-proxy.conf"
+CONF="$HERE/proxy.conf"
 # shellcheck source=/dev/null
 [ -f "$CONF" ] && . "$CONF"
 
@@ -53,7 +53,7 @@ fi
 check_conf() {
     [[ -z $LETSENCRYPT_EMAIL || $LETSENCRYPT_EMAIL =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] \
         || die "LETSENCRYPT_EMAIL in $CONF: an email address, or empty"
-    [ -f "$CONF" ] || die "write $CONF first (see nb-proxy.conf.example)"
+    [ -f "$CONF" ] || die "write $CONF first (see proxy.conf.example)"
     [[ $NGINX_PROXY_TAG =~ ^[A-Za-z0-9._-]+$ ]] || die "set NGINX_PROXY_TAG in $CONF: a release of nginxproxy/nginx-proxy, e.g. 1.11.6"
     [[ $ACME_COMPANION_TAG =~ ^[A-Za-z0-9._-]+$ ]] || die "set ACME_COMPANION_TAG in $CONF: a release of nginxproxy/acme-companion, e.g. 2.8.2"
 }
