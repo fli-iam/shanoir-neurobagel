@@ -17,7 +17,7 @@
 # Everything of an instance NAME is derived from its name (lowercase letters, digits, - and _):
 #   config:          nb-NAME.conf next to this script (chmod 600, see nb-node.conf.example)
 #   compose project: shanoir_nb_NAME
-#   instance folder: ~/neurobagel-NAME, containing
+#   instance folder: nodes/NAME/ next to this script, containing
 #     recipes/ = neurobagel/recipes clone, .env, GraphDB passwords
 #     data/    = JSONLDs the node loads
 #     state/   = log, last downloaded inputs, lock (private, 700)
@@ -67,7 +67,7 @@ CONF="$HERE/nb-$INSTANCE.conf"
 # shellcheck source=/dev/null
 [ -f "$CONF" ] && . "$CONF"
 
-NB_HOME="$(realpath -m -- "$HOME/neurobagel-$INSTANCE")"   # instance folder, derived from the name only
+NB_HOME="$HERE/nodes/$INSTANCE"   # instance folder, derived from the name only
 RECIPES="$NB_HOME/recipes"
 NB_DATA="$NB_HOME/data"
 STATE="$NB_HOME/state"
