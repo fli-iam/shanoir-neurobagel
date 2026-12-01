@@ -15,9 +15,9 @@ API) if the data changed.
 | File | Role |
 |---|---|
 | `nb-node.sh` | Installs, syncs and manages the node of an instance |
-| `nb-node.conf.example` | Template of an instance config |
+| `node.conf.example` | Template of an instance config |
 | `nb-proxy.sh` | Runs the HTTPS proxy shared by the public nodes (nginx-proxy + Let's Encrypt) |
-| `nb-proxy.conf.example` | Template of the proxy config |
+| `proxy.conf.example` | Template of the proxy config |
 | `query.py` | Queries the nodes, for checks |
 
 ## Requirements
@@ -41,10 +41,10 @@ all the files the scripts generate stay inside that folder. Then:
 **1. Write the config**
 
 ```bash
-cp nb-node.conf.example nb-neurinfo.conf && chmod 600 nb-neurinfo.conf
+cp node.conf.example neurinfo.conf && chmod 600 neurinfo.conf
 ```
 
-Edit `nb-neurinfo.conf`:
+Edit `neurinfo.conf`:
 
 ```bash
 SHANOIR_URL=https://shanoir.irisa.fr
@@ -108,11 +108,11 @@ its own path of the same domain, e.g. `https://neurobagel.irisa.fr/node`.
 **1. Start the proxy (once for the VM)**
 
 ```bash
-cp nb-proxy.conf.example nb-proxy.conf     # Let's Encrypt email, image versions
+cp proxy.conf.example proxy.conf   # Let's Encrypt email, image versions
 bash nb-proxy.sh up
 ```
 
-**2. Publish the node**: set in `nb-neurinfo.conf`:
+**2. Publish the node**: set in `neurinfo.conf`:
 
 ```bash
 NB_NAPI_DOMAIN=neurobagel.irisa.fr
@@ -146,7 +146,7 @@ it from the federation.
 
 ## Configuration
 
-### Instance config (`nb-<instance>.conf`)
+### Instance config (`<instance>.conf`)
 
 | Variable | Default | Description |
 |---|---|---|
@@ -166,7 +166,7 @@ The node settings (`NB_RETURN_AGG` and below) are written by the script into
 `nodes/<instance>/recipes/.env`: edit the config, never that `.env`. A change is applied at the next
 sync.
 
-### Proxy config (`nb-proxy.conf`)
+### Proxy config (`proxy.conf`)
 
 | Variable | Default | Description |
 |---|---|---|
@@ -194,7 +194,7 @@ sync.
 
 | Command | Description |
 |---|---|
-| `up` | Installs the proxy if needed, then starts it or applies a changed `nb-proxy.conf` |
+| `up` | Installs the proxy if needed, then starts it or applies a changed `proxy.conf` |
 | `status` | Containers, routed nodes and the HTTP code of each public URL (`200` = OK) |
 | `logs` | Last logs of nginx-proxy and acme-companion (routing, certificates) |
 | `down` | Stops the proxy and keeps its certificates: public nodes go offline but keep running |
@@ -219,8 +219,8 @@ python3 query.py --help
 ```
 shanoir-neurobagel/
 ├── nb-node.sh, nb-proxy.sh, query.py, *.example
-├── nb-neurinfo.conf      config + secret (chmod 600)
-├── nb-proxy.conf         proxy config (public nodes)
+├── neurinfo.conf         config + secret (chmod 600)
+├── proxy.conf            proxy config (public nodes)
 ├── nodes/
 │   └── neurinfo/
 │       ├── recipes/      recipes clone, .env, passwords
@@ -229,5 +229,5 @@ shanoir-neurobagel/
 └── proxy/                proxy recipes clone (public)
 ```
 
-The configs (`nb-*.conf`), `nodes/` and `proxy/` are git-ignored, so `git pull` updates the scripts without
+The configs (`*.conf`), `nodes/` and `proxy/` are git-ignored, so `git pull` updates the scripts without
 touching them.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Query the local Neurobagel nodes, the way the public query tool would.
 
-Each instance is found by its config, nb-<instance>.conf next to this script,
+Each instance is found by its config, <instance>.conf next to this script,
 which gives the port of its node (API_PORT).
 
 Usage:
@@ -35,14 +35,14 @@ LABELS = {term: label for term, label in MODALITIES.values()}
 
 
 def instances():
-    """Every instance configured next to this script, by name (nb-proxy.conf is the proxy's, not an instance)."""
-    return sorted(name for name in (p.name[3:-5] for p in HERE.glob("nb-*.conf")) if name != "proxy")
+    """Every instance configured next to this script, by name (proxy.conf is the proxy's, not an instance)."""
+    return sorted(name for name in (p.name[:-5] for p in HERE.glob("*.conf")) if name != "proxy")
 
 
 def read_conf(name):
-    """The KEY=VALUE lines of nb-<name>.conf (the shell syntax nb-node.sh sources)."""
+    """The KEY=VALUE lines of <name>.conf (the shell syntax nb-node.sh sources)."""
     conf = {}
-    for line in (HERE / f"nb-{name}.conf").read_text().splitlines():
+    for line in (HERE / f"{name}.conf").read_text().splitlines():
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             key, value = line.split("=", 1)
@@ -80,7 +80,7 @@ def show_instance(name, query):
     source = conf.get("SHANOIR_URL") or "Shanoir URL not set"
     print(f"\n== {name}  ({source})")
     if not port.isdigit():
-        print(f"   API_PORT is not set in nb-{name}.conf")
+        print(f"   API_PORT is not set in {name}.conf")
         return False
     try:
         datasets = query_node(port, query)
@@ -115,14 +115,14 @@ def main():
         epilog=f"Configured instances: {', '.join(known) or 'none'}",
     )
     parser.add_argument("instance", nargs="*",
-                        help="instance(s) to query, as in nb-<instance>.conf (default: all of them)")
+                        help="instance(s) to query, as in <instance>.conf (default: all of them)")
     parser.add_argument("--modality", choices=MODALITIES, help="only subjects with this imaging modality")
     parser.add_argument("--min-age", type=float, metavar="YEARS")
     parser.add_argument("--max-age", type=float, metavar="YEARS")
     args = parser.parse_args()
 
     if not known:
-        parser.error(f"no instance configured: no nb-<instance>.conf in {HERE}")
+        parser.error(f"no instance configured: no <instance>.conf in {HERE}")
     unknown = [name for name in args.instance if name not in known]
     if unknown:
         parser.error(f"unknown instance(s): {', '.join(unknown)} (configured: {', '.join(known)})")

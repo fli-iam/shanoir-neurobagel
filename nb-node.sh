@@ -15,7 +15,7 @@
 #   bash nb-node.sh uninstall <instance>      # remove the instance: cron, containers, volumes, images, recipes, data, state, config (--yes: no prompt)
 #
 # Everything of an instance NAME is derived from its name (lowercase letters, digits, - and _):
-#   config:          nb-NAME.conf next to this script (chmod 600, see nb-node.conf.example)
+#   config:          NAME.conf next to this script (chmod 600, see node.conf.example)
 #   compose project: shanoir_nb_NAME
 #   instance folder: nodes/NAME/ next to this script, containing
 #     recipes/ = neurobagel/recipes clone, .env, GraphDB passwords
@@ -63,7 +63,7 @@ for opt in "${@:3}"; do
     esac
 done
 PROJECT="shanoir_nb_$INSTANCE"
-CONF="$HERE/nb-$INSTANCE.conf"
+CONF="$HERE/$INSTANCE.conf"
 # shellcheck source=/dev/null
 [ -f "$CONF" ] && . "$CONF"
 
@@ -438,7 +438,7 @@ cmd_sync() {
 
 cmd_cron_install() {
     local at="${CRON_AT:-20 4}"
-    [ -f "$CONF" ] || die "write $CONF first (see nb-node.conf.example)"
+    [ -f "$CONF" ] || die "write $CONF first (see node.conf.example)"
     check_conf
     if ! docker info >/dev/null 2>&1 && ! sudo -n docker info >/dev/null 2>&1; then
         die "cron could not use docker: add $USER to the docker group, or allow it 'sudo -n docker' (NOPASSWD)"
