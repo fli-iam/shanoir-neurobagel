@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Shared HTTPS reverse proxy for the public Neurobagel nodes of nb-node.sh: nginx-proxy + acme-companion
+# Shared HTTPS reverse proxy for the public Neurobagel nodes of node.sh: nginx-proxy + acme-companion
 # (Let's Encrypt), from the neurobagel/recipes docker-compose.proxy.yml. One proxy serves every instance.
 #
-#   bash nb-proxy.sh --help      # this help
-#   bash nb-proxy.sh up          # install if needed (recipes clone), then start or update the proxy from proxy.conf
-#   bash nb-proxy.sh status      # containers, routed nodes and the HTTP code of each public URL (200 = OK)
-#   bash nb-proxy.sh logs        # last 100 log lines of nginx-proxy and of acme-companion (routing, certificates)
-#   bash nb-proxy.sh down        # stop the proxy, keep its certificates: public nodes go offline, but keep running
-#   bash nb-proxy.sh uninstall   # remove the proxy, its certificates and its proxy/ folder (no node may use it; --yes: no prompt)
+#   bash proxy.sh --help      # this help
+#   bash proxy.sh up          # install if needed (recipes clone), then start or update the proxy from proxy.conf
+#   bash proxy.sh status      # containers, routed nodes and the HTTP code of each public URL (200 = OK)
+#   bash proxy.sh logs        # last 100 log lines of nginx-proxy and of acme-companion (routing, certificates)
+#   bash proxy.sh down        # stop the proxy, keep its certificates: public nodes go offline, but keep running
+#   bash proxy.sh uninstall   # remove the proxy, its certificates and its proxy/ folder (no node may use it; --yes: no prompt)
 #
 # Config: proxy.conf next to this script, see proxy.conf.example (NGINX_PROXY_TAG and ACME_COMPANION_TAG required).
 # Folder: proxy/ next to this script = recipes clone + compose.local.yml. Compose project: shanoir_nb_proxy.
@@ -60,7 +60,7 @@ check_conf() {
 
 local_compose() {  # image versions and Let's Encrypt account email, on top of the recipes' proxy file
     cat <<EOF
-# written by nb-proxy.sh from $CONF: edit the config, not this file
+# written by proxy.sh from $CONF: edit the config, not this file
 services:
   nginx-proxy:
     image: nginxproxy/nginx-proxy:$NGINX_PROXY_TAG
@@ -115,7 +115,7 @@ cmd_up() {
     fi
     log "starting nginx-proxy $NGINX_PROXY_TAG and acme-companion $ACME_COMPANION_TAG..."
     compose up -d --remove-orphans
-    log "proxy up, network $PROXY_NET ready. To publish a node: set NB_NAPI_DOMAIN and NB_NAPI_BASE_PATH in its config, then: bash $HERE/nb-node.sh sync <instance> --force"
+    log "proxy up, network $PROXY_NET ready. To publish a node: set NB_NAPI_DOMAIN and NB_NAPI_BASE_PATH in its config, then: bash $HERE/node.sh sync <instance> --force"
     show_nodes
 }
 

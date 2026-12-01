@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Neurobagel nodes fed by Shanoir, one per Shanoir instance: install, fetch + bagel build + (re)load, made for cron.
 #
-#   bash nb-node.sh <command> <instance>
-#   bash nb-node.sh --help                    # this help
-#   bash nb-node.sh install <instance>        # once (sync also does it if needed): recipes, .env, GraphDB passwords, images
-#   bash nb-node.sh sync <instance>           # fetch every exported study, build the JSONLDs, reload the node if the inputs changed
-#   bash nb-node.sh sync <instance> --force   # reload even if nothing changed
-#   bash nb-node.sh cron-install <instance>   # daily sync in the user's crontab at CRON_AT (default "20 4" = 04:20)
-#   bash nb-node.sh cron-remove <instance>    # remove the daily sync from the user's crontab (the node keeps running)
-#   bash nb-node.sh status <instance>         # public or local, containers, listening ports, cron entry, last syncs and errors
-#   bash nb-node.sh logs <instance>           # last logs of the init_data, graph and api containers
-#   bash nb-node.sh down <instance>           # stop the node, keep its database (the next sync brings it back)
-#   bash nb-node.sh wipe <instance>           # stop the node and delete its database (the next sync reloads it)
-#   bash nb-node.sh uninstall <instance>      # remove the instance: cron, containers, volumes, images, recipes, data, state, config (--yes: no prompt)
+#   bash node.sh <command> <instance>
+#   bash node.sh --help                    # this help
+#   bash node.sh install <instance>        # once (sync also does it if needed): recipes, .env, GraphDB passwords, images
+#   bash node.sh sync <instance>           # fetch every exported study, build the JSONLDs, reload the node if the inputs changed
+#   bash node.sh sync <instance> --force   # reload even if nothing changed
+#   bash node.sh cron-install <instance>   # daily sync in the user's crontab at CRON_AT (default "20 4" = 04:20)
+#   bash node.sh cron-remove <instance>    # remove the daily sync from the user's crontab (the node keeps running)
+#   bash node.sh status <instance>         # public or local, containers, listening ports, cron entry, last syncs and errors
+#   bash node.sh logs <instance>           # last logs of the init_data, graph and api containers
+#   bash node.sh down <instance>           # stop the node, keep its database (the next sync brings it back)
+#   bash node.sh wipe <instance>           # stop the node and delete its database (the next sync reloads it)
+#   bash node.sh uninstall <instance>      # remove the instance: cron, containers, volumes, images, recipes, data, state, config (--yes: no prompt)
 #
 # Everything of an instance NAME is derived from its name (lowercase letters, digits, - and _):
 #   config:          NAME.conf next to this script (chmod 600, see node.conf.example)
@@ -28,7 +28,7 @@
 # come from the config: the script writes recipes/.env from it, and a changed setting reloads the node at the next sync.
 #
 # Public node: set NB_NAPI_DOMAIN and NB_NAPI_BASE_PATH (e.g. neurobagel.irisa.fr + /node, a different path per instance).
-# The node then runs on the recipes' docker-compose.prod.yml, behind the shared proxy of nb-proxy.sh (nginx-proxy +
+# The node then runs on the recipes' docker-compose.prod.yml, behind the shared proxy of proxy.sh (nginx-proxy +
 # Let's Encrypt), which must be running first. Without NB_NAPI_DOMAIN the node is local only
 # (docker-compose.noproxy.prod.yml). Either way the API also stays on 127.0.0.1:API_PORT for this script and query.py.
 # Cron cannot type a sudo password: the user must be in the docker group, or 'sudo -n docker' must work (NOPASSWD).
@@ -53,7 +53,7 @@ case "${1:-}" in -h|--help|help) usage 0 ;; esac
 INSTANCE="${2:-}"
 [ -n "$INSTANCE" ] || usage
 [[ $INSTANCE =~ ^[a-z0-9][a-z0-9_-]*$ ]] || { echo "instance name: lowercase letters, digits, - and _ only" >&2; exit 1; }
-[ "$INSTANCE" != proxy ] || { echo "'proxy' is reserved for the shared proxy (nb-proxy.sh)" >&2; exit 1; }
+[ "$INSTANCE" != proxy ] || { echo "'proxy' is reserved for the shared proxy (proxy.sh)" >&2; exit 1; }
 FORCE=0 YES=0   # options after the instance: --force (sync), --yes (uninstall)
 for opt in "${@:3}"; do
     case "$1 $opt" in
@@ -72,7 +72,7 @@ RECIPES="$NB_HOME/recipes"
 NB_DATA="$NB_HOME/data"
 STATE="$NB_HOME/state"
 STAGE="$STATE/staging"
-LOG="$STATE/nb-node.log"
+LOG="$STATE/node.log"
 API_PORT="${API_PORT:-}"
 NB_CLIENT_ID="${NB_CLIENT_ID:-}"
 BAGEL_IMAGE="${BAGEL_IMAGE:-}"
@@ -114,7 +114,7 @@ public_url() { echo "https://$NB_NAPI_DOMAIN$NB_NAPI_BASE_PATH"; }
 
 local_compose() {  # docker-compose.prod.yml removes the API host port: give it back, on 127.0.0.1 only
     cat <<EOF
-# written by nb-node.sh: keeps the node API on 127.0.0.1:$API_PORT for nb-node.sh and query.py
+# written by node.sh: keeps the node API on 127.0.0.1:$API_PORT for node.sh and query.py
 services:
   api:
     ports:
@@ -135,7 +135,7 @@ compose() {
 proxy_ready() {
     public || return 0
     "${DOCKER[@]}" network inspect "$PROXY_NET" >/dev/null 2>&1 \
-        || die "public node ($NB_NAPI_DOMAIN) but the proxy is not running: start it (bash $HERE/nb-proxy.sh up), or empty NB_NAPI_DOMAIN in $CONF to run the node locally first"
+        || die "public node ($NB_NAPI_DOMAIN) but the proxy is not running: start it (bash $HERE/proxy.sh up), or empty NB_NAPI_DOMAIN in $CONF to run the node locally first"
 }
 
 api_ok() {
@@ -159,7 +159,7 @@ wait_api() {
 
 env_file() {  # the recipes .env of this instance, from its config
     cat <<EOF
-# written by nb-node.sh from $CONF: edit the config, not this file
+# written by node.sh from $CONF: edit the config, not this file
 COMPOSE_PROJECT_NAME=$PROJECT
 COMPOSE_PROFILES=node
 NB_GRAPH_USERNAME=nbuser
@@ -457,7 +457,7 @@ cmd_cron_remove() {
 cmd_status() {
     if public; then
         log "public node: $(public_url) (through the proxy, network $PROXY_NET)"
-        "${DOCKER[@]}" network inspect "$PROXY_NET" >/dev/null 2>&1 || log "WARNING: the proxy is not running: bash $HERE/nb-proxy.sh up"
+        "${DOCKER[@]}" network inspect "$PROXY_NET" >/dev/null 2>&1 || log "WARNING: the proxy is not running: bash $HERE/proxy.sh up"
     else
         log "local node only (no NB_NAPI_DOMAIN)"
     fi
