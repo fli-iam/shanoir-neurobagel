@@ -58,7 +58,7 @@ NB_NAPI_TAG=v0.12.0
 NB_RETURN_AGG=true                         # counts only
 NB_MIN_CELL_SIZE=5                         # hide datasets with 5 matching subjects or fewer
 NB_NAPI_DOMAIN=                            # empty for now (local node): set in "Make a node public", e.g. neurobagel.irisa.fr
-NB_NAPI_BASE_PATH=                         # same, e.g. /node --> https://neurobagel.irisa.fr/node
+NB_NAPI_BASE_PATH=                         # empty for now (local node): set in "Make a node public", e.g. /node --> https://neurobagel.irisa.fr/node/
 ```
 
 **2. Install, load the data, schedule the daily sync**
@@ -81,7 +81,7 @@ The node now answers on `http://127.0.0.1:8000` (API docs at `/docs`). It is onl
 ## Make a node public
 
 The node must answer over HTTPS from the internet. One proxy serves every public node of the VM, each on
-its own path of the same domain, e.g. `https://neurobagel.irisa.fr/node`.
+its own path of the same domain, e.g. `https://neurobagel.irisa.fr/node/`.
 
 > **Why a separate proxy for a single node?** Only the Neurinfo node is public today, so the proxy could simply
 > run from that node's own recipes folder, with the recipes' `docker-compose.proxy.yml`

@@ -110,7 +110,7 @@ fi
 
 public() { [ -n "$NB_NAPI_DOMAIN" ]; }
 
-public_url() { echo "https://$NB_NAPI_DOMAIN$NB_NAPI_BASE_PATH"; }
+public_url() { echo "https://$NB_NAPI_DOMAIN$NB_NAPI_BASE_PATH/"; }  # trailing /: the API answers at <path>/, not <path>
 
 local_compose() {  # docker-compose.prod.yml removes the API host port: give it back, on 127.0.0.1 only
     cat <<EOF
@@ -149,7 +149,7 @@ wait_api() {
     for _ in $(seq 1 150); do
         if api_ok; then
             log "node ready: http://127.0.0.1:$API_PORT/docs"
-            if public; then log "public URL: $(public_url)/docs (certificate: up to a few minutes on the first start)"; fi
+            if public; then log "public URL: $(public_url)docs (certificate: up to a few minutes on the first start)"; fi
             return 0
         fi
         sleep 2
