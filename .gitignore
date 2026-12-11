@@ -3,3 +3,62 @@ nodes/
 proxy/
 # configs hold secrets (*.conf.example stays tracked)
 *.conf
+# Claude Code
+CLAUDE.md
+.claude/settings.local.json
+
+# IDEs and editors
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+.fleet/
+.zed/
+*.sublime-project
+*.sublime-workspace
+.project
+.settings/
+.classpath
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+.netrwhist
+Session.vim
+tags
+
+# OS
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.directory
+.Trash-*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env/
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Shell and logs
+*.log
+*.bak
+*.tmp
+*.orig
+*.rej
+nohup.out
