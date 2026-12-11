@@ -243,3 +243,13 @@ shanoir-neurobagel/
 
 The configs (`*.conf`), `nodes/` and `proxy/` are git-ignored, so `git pull` updates the scripts without
 touching them.
+
+## Release
+
+Releases are made by hand from GitHub: **Actions → Release → Run workflow**, on `main`, choosing the bump:
+`patch` (fixes), `minor` (features) or `major` (breaking changes). It tags `main` with the next version after the
+latest `vX.Y.Z` tag and publishes a GitHub release listing the pull requests merged since then, grouped by label
+(`.github/release.yml`). Tick **Dry run** to preview the version and the notes without publishing.
+
+Pull request titles and labels make the notes: give each pull request a clear title and a label (`enhancement`,
+`bug`, `documentation`, ...).
