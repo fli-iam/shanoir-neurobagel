@@ -1,0 +1,25 @@
+# Lints the workflows themselves with actionlint: syntax, ${{ }} expressions, event fields, and ShellCheck on
+# every "run:" script (the image ships ShellCheck).
+# To silence a ShellCheck false positive in a run: script, add a "# shellcheck disable=SCxxxx" line in it.
+
+name: actionlint
+
+on:
+  pull_request:   # every PR, no paths filter: the job is a required check of main
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code checkout
+        uses: actions/checkout@v7
+
+      - name: Run actionlint
+        env:
+          ACTIONLINT_IMAGE: docker.io/rhysd/actionlint:1.7.12
+        run: |
+          docker run --rm -v "$PWD":/repo -w /repo "$ACTIONLINT_IMAGE" -color

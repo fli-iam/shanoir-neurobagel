@@ -33,6 +33,7 @@ jobs:
           .github/workflows/gitleaks.yml|GITLEAKS_IMAGE|
           .github/workflows/shellcheck.yml|SHELLCHECK_IMAGE|
           .github/workflows/ruff.yml|RUFF_IMAGE|
+          .github/workflows/actionlint.yml|ACTIONLINT_IMAGE|
           '
           behind=0
           {
