@@ -54,8 +54,8 @@ check_conf() {
     [[ -z $LETSENCRYPT_EMAIL || $LETSENCRYPT_EMAIL =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] \
         || die "LETSENCRYPT_EMAIL in $CONF: an email address, or empty"
     [ -f "$CONF" ] || die "write $CONF first (see proxy.conf.example)"
-    [[ $NGINX_PROXY_TAG =~ ^[A-Za-z0-9._-]+$ ]] || die "set NGINX_PROXY_TAG in $CONF: a release of nginxproxy/nginx-proxy, e.g. 1.11.6"
-    [[ $ACME_COMPANION_TAG =~ ^[A-Za-z0-9._-]+$ ]] || die "set ACME_COMPANION_TAG in $CONF: a release of nginxproxy/acme-companion, e.g. 2.8.2"
+    [[ $NGINX_PROXY_TAG =~ ^[A-Za-z0-9._-]+$ ]] || die "set NGINX_PROXY_TAG in $CONF: a release of nginxproxy/nginx-proxy, e.g. 1.11.9"
+    [[ $ACME_COMPANION_TAG =~ ^[A-Za-z0-9._-]+$ ]] || die "set ACME_COMPANION_TAG in $CONF: a release of nginxproxy/acme-companion, e.g. 2.8.3"
 }
 
 local_compose() {  # image versions and Let's Encrypt account email, on top of the recipes' proxy file
