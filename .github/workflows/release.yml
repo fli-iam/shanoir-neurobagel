@@ -1,0 +1,81 @@
+# Creates a release by hand: Actions -> Release -> Run workflow, on main, choosing the version bump.
+# It tags main with the next version after the latest vX.Y.Z tag and publishes a GitHub release whose notes list
+# the pull requests merged since that tag (grouped by label, see .github/release.yml).
+# Dry run: computes the version and shows the notes in the run summary, without tagging or publishing.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Version bump: patch (fixes), minor (features), major (breaking changes)'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      dry_run:
+        description: 'Dry run: preview the version and the notes only'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Compute the next version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::run it on main (it ran on $GITHUB_REF)"; exit 1; }
+          last=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | awk 'NR == 1')
+          [ -n "$last" ] || { echo "::error::no vX.Y.Z tag to start from"; exit 1; }
+          [ -n "$(git rev-list "$last..HEAD")" ] || { echo "::error::nothing to release: main has no commit since $last"; exit 1; }
+          IFS=. read -r major minor patch <<< "${last#v}"
+          case "$BUMP" in
+            major) next="v$((major + 1)).0.0" ;;
+            minor) next="v$major.$((minor + 1)).0" ;;
+            patch) next="v$major.$minor.$((patch + 1))" ;;
+          esac
+          ! git rev-parse -q --verify "refs/tags/$next" >/dev/null || { echo "::error::tag $next already exists"; exit 1; }
+          echo "$last -> $next ($BUMP)"
+          echo "last=$last" >> "$GITHUB_OUTPUT"
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Preview the release notes
+        if: ${{ inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAST: ${{ steps.version.outputs.last }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          {
+            echo "# Dry run: $NEXT (not published)"
+            echo
+            gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+              -f tag_name="$NEXT" -f target_commitish="$GITHUB_SHA" -f previous_tag_name="$LAST" --jq .body
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tag and publish the release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAST: ${{ steps.version.outputs.last }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          gh release create "$NEXT" --target "$GITHUB_SHA" --title "$NEXT" \
+            --generate-notes --notes-start-tag "$LAST"
+          echo "Released [$NEXT]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$NEXT)" >> "$GITHUB_STEP_SUMMARY"
