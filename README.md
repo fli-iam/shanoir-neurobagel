@@ -19,6 +19,7 @@ API) if the data changed.
 | `proxy.sh` | Runs the HTTPS proxy shared by the public nodes (nginx-proxy + Let's Encrypt) |
 | `proxy.conf.example` | Template of the proxy config |
 | `query.py` | Queries the nodes, for checks |
+| `update.sh` | Pulls the scripts and updates the image versions of the configs from the templates |
 
 ## Requirements
 
@@ -200,7 +201,18 @@ The node settings (`NB_RETURN_AGG` and below) are written by the script into
 | `down` | Stops the proxy and keeps its certificates: public nodes go offline but keep running |
 | `uninstall` | Removes the proxy, its certificates and its `proxy/` folder; refused while a node uses it (`--yes`: no prompt) |
 
-`bash node.sh --help` and `bash proxy.sh --help` (or `-h`) print the full usage of each script.
+`bash update.sh [--apply | --no-pull]`, outside the sync times:
+
+| Option | Description |
+|---|---|
+| *(none)* | `git pull --ff-only`, then gives each config the image versions (`*_IMAGE`, `*_TAG`) of its template when they are newer (never a downgrade, another image or over a digest; the old config is kept as `<config>.bak`), and prints the commands to apply them |
+| `--apply` | Same, then applies them: `proxy.sh up` if `proxy.conf` changed, a `sync` of each changed node |
+| `--no-pull` | Only updates the configs from the current templates |
+
+Without `--apply`, the next daily sync applies the new node versions, but a changed `proxy.conf` waits for
+`bash proxy.sh up`.
+
+`bash node.sh --help`, `bash proxy.sh --help` and `bash update.sh --help` (or `-h`) print the full usage of each script.
 
 `sync` exits with `0` (success or nothing to do), `1` (error, the node is left as it was) or `2` (reloaded,
 but some studies failed to build). Its log is `nodes/<instance>/state/node.log`.
@@ -218,7 +230,7 @@ python3 query.py --help
 
 ```
 shanoir-neurobagel/
-├── node.sh, proxy.sh, query.py, *.example
+├── node.sh, proxy.sh, update.sh, query.py, *.example
 ├── neurinfo.conf         config + secret (chmod 600)
 ├── proxy.conf            proxy config (public nodes)
 ├── nodes/
