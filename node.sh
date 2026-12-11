@@ -361,6 +361,7 @@ cmd_sync() {
     start_log
     log "======== sync start ========"
     # a sync stopped by an error gets an end line too, for the log and 'status' (exit 2 logs its own)
+    # shellcheck disable=SC2154  # rc is set by the trap itself
     trap 'rc=$?; [ "$rc" = 0 ] || [ "$rc" = 2 ] || log "======== sync FAILED (exit $rc) ========"' EXIT
     # a command failing outside die (set -e) would otherwise stop the sync without saying why
     trap 'log "ERROR: unexpected failure at line $LINENO of $SELF: $BASH_COMMAND"' ERR
@@ -480,6 +481,7 @@ safe_dir() {  # refuse to delete an empty path, /, $HOME, or this script's folde
         && [ "$p" != "$HERE" ] && [[ $HERE != "$p"/* ]]
 }
 
+# shellcheck disable=SC2086  # $ids of the label cleanup: unquoted on purpose, one argument per id
 cmd_uninstall() {
     local paths=("$NB_HOME" "$CONF") p
     for p in "${paths[@]}"; do safe_dir "$p" || die "refusing to delete '$p'"; done

@@ -160,6 +160,7 @@ safe_dir() {
         && [ "$p" != "$HERE" ] && [[ $HERE != "$p"/* ]]
 }
 
+# shellcheck disable=SC2086  # $ids of the label cleanup: unquoted on purpose, one argument per id
 cmd_uninstall() {
     safe_dir "$PROXY_HOME" || die "refusing to delete '$PROXY_HOME'"
     local nodes; nodes=$(routed_nodes)
