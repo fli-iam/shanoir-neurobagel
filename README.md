@@ -163,8 +163,8 @@ it from the federation.
 | `NB_NAPI_BASE_PATH` | empty | Public path on that domain, e.g. `/node`; unique per instance |
 
 The node settings (`NB_RETURN_AGG` and below) are written by the script into
-`nodes/<instance>/recipes/.env`: edit the config, never that `.env`. A change is applied at the next
-sync.
+`nodes/<instance>/recipes/.env`: edit the config, never that `.env`. A change of these settings or of
+`BAGEL_IMAGE` is applied at the next sync, which rebuilds and reloads the node.
 
 ### Proxy config (`proxy.conf`)
 
@@ -182,7 +182,7 @@ sync.
 |---|---|
 | `install` | Installs the node (recipes clone, `.env`, random GraphDB passwords, images). Safe to rerun. |
 | `sync` | Downloads, builds and reloads the node if the data or settings changed. `--force`: reload anyway. |
-| `cron-install` / `cron-remove` | Adds the daily sync at `CRON_AT` |
+| `cron-install` | Adds the daily sync at `CRON_AT` |
 | `cron-remove` | Removes the daily sync at `CRON_AT` (removing it leaves the node running) |
 | `status` | Public or local, containers, listening ports, cron entry, last syncs and their errors |
 | `logs` | Last logs of the `init_data`, `graph` and `api` containers |
