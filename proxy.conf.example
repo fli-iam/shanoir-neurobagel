@@ -5,5 +5,5 @@
 LETSENCRYPT_EMAIL=developers_shanoir@inria.fr
 
 # required: image versions of nginx-proxy and acme-companion (releases, never latest: it is a development build)
-NGINX_PROXY_TAG=1.11.8
-ACME_COMPANION_TAG=2.8.2
+NGINX_PROXY_TAG=1.11.9
+ACME_COMPANION_TAG=2.8.3

@@ -1,0 +1,87 @@
+# Weekly check of the pinned image versions against the latest release tags in their registries:
+# the config templates (bagel CLI, neurobagel/api, nginx-proxy, acme-companion) and the CI tools of the workflows.
+# When one is behind, it opens (or updates) one issue listing them; once all are up to date, it closes that issue.
+
+name: Pinned versions
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code checkout
+        uses: actions/checkout@v7
+
+      - name: Compare with the latest releases
+        id: compare
+        run: |
+          # file | variable holding the tag (or image:tag) | image, if the variable holds only the tag
+          pins='
+          node.conf.example|BAGEL_IMAGE|
+          node.conf.example|NB_NAPI_TAG|docker.io/neurobagel/api
+          proxy.conf.example|NGINX_PROXY_TAG|docker.io/nginxproxy/nginx-proxy
+          proxy.conf.example|ACME_COMPANION_TAG|docker.io/nginxproxy/acme-companion
+          .github/workflows/gitleaks.yml|GITLEAKS_IMAGE|
+          .github/workflows/shellcheck.yml|SHELLCHECK_IMAGE|
+          .github/workflows/ruff.yml|RUFF_IMAGE|
+          .github/workflows/actionlint.yml|ACTIONLINT_IMAGE|
+          '
+          behind=0
+          {
+            echo '| Pinned in | Image | Pinned | Latest |'
+            echo '|---|---|---|---|'
+          } > report.md
+          while IFS='|' read -r file var image; do
+            file=$(echo "$file" | xargs); [ -n "$file" ] || continue
+            value=$(sed -nE "s/^[[:space:]]*${var}[=:][[:space:]]*['\"]?([^'\" #]+).*/\1/p" "$file" | head -1)
+            [ -n "$value" ] || { echo "::error file=$file::$var not found"; exit 1; }
+            tag=${value##*:}
+            [ -n "$image" ] || image=${value%:*}
+            # releases only (x.y.z), with the same "v" prefix as the pin: some images changed style over time
+            v=''; [[ $tag == v* ]] && v=v
+            latest=$(skopeo list-tags --no-creds "docker://$image" | jq -r '.Tags[]' \
+              | grep -E "^${v}[0-9]+\.[0-9]+\.[0-9]+$" | sort -V | tail -1)
+            [ -n "$latest" ] || { echo "::error::no release tag found for $image"; exit 1; }
+            if [ "$tag" != "$latest" ] && [ "$(printf '%s\n%s\n' "$tag" "$latest" | sort -V | tail -1)" = "$latest" ]; then
+              echo "::warning file=$file::$var: $image $tag is behind $latest"
+              echo "| \`$file\` (\`$var\`) | \`$image\` | $tag | **$latest** |" >> report.md
+              behind=$((behind + 1))
+            else
+              echo "$var: $image $tag is the latest"
+            fi
+          done <<< "$pins"
+          echo "behind=$behind" >> "$GITHUB_OUTPUT"
+          if [ "$behind" -gt 0 ]; then cat report.md >> "$GITHUB_STEP_SUMMARY"
+          else echo 'All pinned versions are the latest.' >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEHIND: ${{ steps.compare.outputs.behind }}
+          TITLE: 'Pinned versions behind their latest release'
+        run: |
+          issue=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
+          if [ "$BEHIND" -gt 0 ]; then
+            {
+              echo 'These pinned versions have a newer release. Check its changelog, test, then update the pin'
+              echo '(and the README examples that show it).'
+              echo
+              cat report.md
+              echo
+              echo "_Updated by the [Pinned versions workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)._"
+            } > body.md
+            if [ -n "$issue" ]; then gh issue edit "$issue" --body-file body.md
+            else gh issue create --title "$TITLE" --body-file body.md; fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment 'All pinned versions are now the latest.'
+          fi

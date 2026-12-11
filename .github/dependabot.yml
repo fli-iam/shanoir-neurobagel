@@ -1,0 +1,14 @@
+# Opens a PR when an action used by the workflows (e.g. actions/checkout@v7) gets a new major version.
+# The pinned images (templates, *_IMAGE of the workflows) are not covered: see the Pinned versions workflow.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ['*']

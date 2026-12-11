@@ -1,0 +1,2 @@
+# Ruff settings (lint + format) for query.py
+line-length = 120

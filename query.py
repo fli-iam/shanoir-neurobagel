@@ -10,6 +10,7 @@ Usage:
   python3 query.py neurinfo ofsep --modality T1w     # several instances, filtered
   python3 query.py neurinfo --min-age 35 --max-age 60
 """
+
 import argparse
 import json
 import sys
@@ -114,8 +115,9 @@ def main():
         description="Query the local Neurobagel nodes by instance name.",
         epilog=f"Configured instances: {', '.join(known) or 'none'}",
     )
-    parser.add_argument("instance", nargs="*",
-                        help="instance(s) to query, as in <instance>.conf (default: all of them)")
+    parser.add_argument(
+        "instance", nargs="*", help="instance(s) to query, as in <instance>.conf (default: all of them)"
+    )
     parser.add_argument("--modality", choices=MODALITIES, help="only subjects with this imaging modality")
     parser.add_argument("--min-age", type=float, metavar="YEARS")
     parser.add_argument("--max-age", type=float, metavar="YEARS")

@@ -16,7 +16,7 @@ CRON_AT=
 # image of the bagel CLI that builds the JSONLDs, with its version
 BAGEL_IMAGE=neurobagel/bagelcli:v0.11.7
 # neurobagel/api image tag
-NB_NAPI_TAG=v0.12.0
+NB_NAPI_TAG=v0.12.1
 
 # node settings: written into recipes/.env, a change reloads the node at the next sync
 # true: dataset-level counts only; false: subject-level results too (never on a public node)

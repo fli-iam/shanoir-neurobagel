@@ -1,0 +1,14 @@
+# Gitleaks config, read by the Secret scanning workflow (.github/workflows/gitleaks.yml).
+# The default rules only catch long, random-looking secrets: in the config templates, any value given to a
+# secret-like variable fails, however short. Leave it empty, or use a placeholder like <secret of the client>.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "example-template-secret"
+description = "Secret-like variable with a value in a *.example config template"
+path = '''\.example$'''
+regex = '''(?i)\b[A-Z0-9_]*(?:SECRET|PASSWORD|PASSWD|TOKEN|API_?KEY|PRIVATE_?KEY|CREDENTIALS?)[A-Z0-9_]*[ \t]*=[ \t]*['"]?([^\s'"#<][^\s'"#]*)'''
+secretGroup = 1
+keywords = ["secret", "password", "passwd", "token", "key", "credential"]

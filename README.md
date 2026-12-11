@@ -53,7 +53,7 @@ NB_CLIENT_SECRET=<secret of the Keycloak client>
 API_PORT=8000                              # unique per instance: 8000, 8001, ...
 CRON_AT="20 4"                             # daily sync at 04:20, a different slot per instance
 BAGEL_IMAGE=neurobagel/bagelcli:v0.11.7
-NB_NAPI_TAG=v0.12.0
+NB_NAPI_TAG=v0.12.1
 
 NB_RETURN_AGG=true                         # counts only
 NB_MIN_CELL_SIZE=5                         # hide datasets with 5 matching subjects or fewer
@@ -158,7 +158,7 @@ it from the federation.
 | `BAGEL_IMAGE` | *required* | bagel CLI image with its version, e.g. `neurobagel/bagelcli:v0.11.7` |
 | `NB_RETURN_AGG` | `true` | `true`: counts only. `false`: subject-level results too, **never on a public node** |
 | `NB_MIN_CELL_SIZE` | `0` | Datasets with this many matching subjects or fewer are hidden |
-| `NB_NAPI_TAG` | *required* | `neurobagel/api` image tag, e.g. `v0.12.0` |
+| `NB_NAPI_TAG` | *required* | `neurobagel/api` image tag, e.g. `v0.12.1` |
 | `NB_NAPI_DOMAIN` | empty | Public domain of the node, e.g. `neurobagel.irisa.fr`; empty = local only |
 | `NB_NAPI_BASE_PATH` | empty | Public path on that domain, e.g. `/node`; unique per instance |
 
@@ -171,8 +171,8 @@ sync.
 | Variable | Default | Description |
 |---|---|---|
 | `LETSENCRYPT_EMAIL` | empty | Warned by Let's Encrypt if renewals fail (recommended) |
-| `NGINX_PROXY_TAG` | *required* | `nginxproxy/nginx-proxy` release, e.g. `1.11.6` (not `latest`: it is a development build) |
-| `ACME_COMPANION_TAG` | *required* | `nginxproxy/acme-companion` release, e.g. `2.8.2` |
+| `NGINX_PROXY_TAG` | *required* | `nginxproxy/nginx-proxy` release, e.g. `1.11.9` (not `latest`: it is a development build) |
+| `ACME_COMPANION_TAG` | *required* | `nginxproxy/acme-companion` release, e.g. `2.8.3` |
 
 ## Commands
 
