@@ -1,0 +1,27 @@
+# Lints the Python code (query.py) with Ruff: syntax errors, undefined names, unused imports...
+# To silence a false positive, add a "# noqa: <rule>" comment at the end of the line.
+
+name: Ruff
+
+on:
+  pull_request:
+    paths:
+      - '**.py'
+      - '.github/workflows/ruff.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code checkout
+        uses: actions/checkout@v7
+
+      - name: Run Ruff
+        env:
+          RUFF_IMAGE: ghcr.io/astral-sh/ruff:0.17.7
+        run: |
+          docker run --rm -v "$PWD":/io -w /io "$RUFF_IMAGE" check --no-cache --output-format=github .
