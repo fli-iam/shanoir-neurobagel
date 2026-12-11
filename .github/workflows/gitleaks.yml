@@ -1,0 +1,33 @@
+# Blocks secrets (passwords, keys, tokens) from being committed in the *.example config templates.
+# Every commit of the pull request is scanned: a secret added then removed in a later commit still fails.
+# To allow a test value, put a "gitleaks:allow" comment on its line.
+
+name: Secret scanning
+
+on:
+  pull_request:
+    paths:
+      - '**.example'
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks on the PR commits touching *.example
+        env:
+          GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/repo -w /repo "$GITLEAKS_IMAGE" \
+            git /repo --no-banner --redact --verbose \
+            --log-opts="--no-merges $BASE_SHA..$HEAD_SHA -- *.example"
