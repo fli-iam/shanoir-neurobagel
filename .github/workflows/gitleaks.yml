@@ -1,13 +1,12 @@
 # Blocks secrets (passwords, keys, tokens) from being committed in the *.example config templates.
-# Every commit of the pull request is scanned: a secret added then removed in a later commit still fails.
+# Every commit of the pull request touching *.example is scanned (none: the check passes): a secret added then
+# removed in a later commit still fails.
 # To allow a test value, put a "gitleaks:allow" comment on its line.
 
 name: Secret scanning
 
 on:
-  pull_request:
-    paths:
-      - '**.example'
+  pull_request:   # every PR, no paths filter: the job is a required check of main
 
 permissions:
   contents: read

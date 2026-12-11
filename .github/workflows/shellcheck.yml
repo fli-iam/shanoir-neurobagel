@@ -4,10 +4,7 @@
 name: ShellCheck
 
 on:
-  pull_request:
-    paths:
-      - '**.sh'
-      - '.github/workflows/shellcheck.yml'
+  pull_request:   # every PR, no paths filter: the job is a required check of main
 
 permissions:
   contents: read

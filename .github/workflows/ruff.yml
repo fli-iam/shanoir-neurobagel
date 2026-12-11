@@ -4,10 +4,7 @@
 name: Ruff
 
 on:
-  pull_request:
-    paths:
-      - '**.py'
-      - '.github/workflows/ruff.yml'
+  pull_request:   # every PR, no paths filter: the job is a required check of main
 
 permissions:
   contents: read
