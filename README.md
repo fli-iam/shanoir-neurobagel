@@ -52,7 +52,7 @@ NB_CLIENT_ID=neurobagel-export
 NB_CLIENT_SECRET=<secret of the Keycloak client>
 API_PORT=8000                              # unique per instance: 8000, 8001, ...
 CRON_AT="20 4"                             # daily sync at 04:20, a different slot per instance
-BAGEL_IMAGE=neurobagel/bagelcli:v0.11.7
+BAGEL_IMAGE=neurobagel/bagelcli:v0.12.0
 NB_NAPI_TAG=v0.12.1
 
 NB_RETURN_AGG=true                         # counts only
@@ -155,7 +155,7 @@ it from the federation.
 | `NB_CLIENT_SECRET` | *required* | Secret of the Keycloak client |
 | `API_PORT` | *required* | Port of the node API on `127.0.0.1`, unique per instance |
 | `CRON_AT` | `20 4` | Daily sync time (`minute hour`), a different slot per instance |
-| `BAGEL_IMAGE` | *required* | bagel CLI image with its version, e.g. `neurobagel/bagelcli:v0.11.7` |
+| `BAGEL_IMAGE` | *required* | bagel CLI image with its version, e.g. `neurobagel/bagelcli:v0.12.0` |
 | `NB_RETURN_AGG` | `true` | `true`: counts only. `false`: subject-level results too, **never on a public node** |
 | `NB_MIN_CELL_SIZE` | `0` | Datasets with this many matching subjects or fewer are hidden |
 | `NB_NAPI_TAG` | *required* | `neurobagel/api` image tag, e.g. `v0.12.1` |
