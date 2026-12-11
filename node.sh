@@ -94,7 +94,7 @@ check_conf() {
     [[ $NB_RETURN_AGG =~ ^(true|false)$ ]] || die "NB_RETURN_AGG in $CONF: true (counts only) or false (subject-level results too)"
     [[ $NB_MIN_CELL_SIZE =~ ^[0-9]+$ ]] || die "NB_MIN_CELL_SIZE in $CONF: a number of subjects, e.g. 5"
     [[ $BAGEL_IMAGE =~ ^[A-Za-z0-9._/-]+(:[A-Za-z0-9._-]+)?(@sha256:[0-9a-f]{64})?$ && $BAGEL_IMAGE == *[:@]* ]] \
-        || die "set BAGEL_IMAGE in $CONF: the bagel CLI image with its version, e.g. neurobagel/bagelcli:v0.11.7"
+        || die "set BAGEL_IMAGE in $CONF: the bagel CLI image with its version, e.g. neurobagel/bagelcli:v0.12.0"
     [[ $NB_NAPI_TAG =~ ^[A-Za-z0-9._-]+$ ]] || die "set NB_NAPI_TAG in $CONF: an image tag of neurobagel/api, e.g. v0.12.1"
     [[ -z $NB_NAPI_DOMAIN || $NB_NAPI_DOMAIN =~ ^([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$ ]] \
         || die "NB_NAPI_DOMAIN in $CONF: empty (local only), or a domain like neurobagel.example.org (no https://, no path)"
@@ -300,10 +300,11 @@ for s in json.load(open(sys.argv[1])): print("  exported: %s %s" % (s["id"], s["
     done
 }
 
-inputs_hash() {  # downloaded files + node settings: a change in either reloads the node
+inputs_hash() {  # downloaded files + node settings + bagel version: a change in any reloads the node
     {
         (cd "$STAGE" && find participants.json studies -type f | sort | xargs sha256sum)
         env_file
+        echo "BAGEL_IMAGE=$BAGEL_IMAGE"
     } | sha256sum | cut -c1-64
 }
 
@@ -311,6 +312,12 @@ inputs_hash() {  # downloaded files + node settings: a change in either reloads 
 
 run_bagel() {  # always the BAGEL_IMAGE container, never a bagel installed on the machine
     "${DOCKER[@]}" run --rm --user "$(id -u):$(id -g)" --volume "$STAGE:$STAGE" -w "$STAGE" "$BAGEL_IMAGE" "$@"
+}
+
+bagel_ready() {  # 'bagel create' replaced 'pheno' + 'bids' in v0.12.0: refuse an older image before touching anything
+    mkdir -p "$STAGE"
+    run_bagel create --help >/dev/null 2>&1 \
+        || die "BAGEL_IMAGE $BAGEL_IMAGE has no 'bagel create' (or cannot run): set neurobagel/bagelcli v0.12.0 or later in $CONF"
 }
 
 build_study() {  # returns 1 on failure (no set -e inside an 'if')
@@ -324,14 +331,16 @@ build_study() {  # returns 1 on failure (no set -e inside an 'if')
         log "study $id: imaging subjects missing from participants.tsv: $(echo "$missing" | tr '\n' ' ')"
         return 1
     fi
-    run_bagel pheno --pheno "$d/participants.tsv" --dictionary "$STAGE/participants.json" \
-        --dataset-description "$d/dataset_description.json" --output "$tmp" --overwrite || return 1
+    local imaging=()
     if [ "$rows" -gt 0 ]; then
-        run_bagel bids --jsonld-path "$tmp" --bids-table "$d/imaging.tsv" \
-            --dataset-source-dir "/shanoir/study-$id" --output "$tmp" --overwrite || return 1
+        imaging=(--bids-table "$d/imaging.tsv" --imaging-source-dir "/shanoir/study-$id")
     else
         log "study $id: no imaging rows, phenotypic only"
     fi
+    # --strict: an imaging error fails the study (its previous JSONLD is kept), instead of a phenotypic-only JSONLD
+    run_bagel create --pheno "$d/participants.tsv" --dictionary "$STAGE/participants.json" \
+        --dataset-description "$d/dataset_description.json" "${imaging[@]}" \
+        --output "$tmp" --overwrite --strict || return 1
     mv "$tmp" "$out"
     [ -f "$HERE/inspect_jsonld.py" ] && python3 "$HERE/inspect_jsonld.py" "$out" | sed 's/^/    /'
     return 0
@@ -372,6 +381,7 @@ cmd_sync() {
     [ "$NB_RETURN_AGG" = true ] || log "WARNING: NB_RETURN_AGG=false: the node returns subject-level results, not only counts"
     SHANOIR_URL="${SHANOIR_URL%/}"
     [ -f "$RECIPES/.env" ] || { log "node not installed yet: installing"; cmd_install; }
+    bagel_ready
 
     fetch
     local ids; ids=$(study_ids "$STAGE/studies.json")

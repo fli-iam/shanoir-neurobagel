@@ -14,7 +14,7 @@ API_PORT=
 # daily sync time (minute hour), a different slot per instance (e.g. "20 4", "50 4", "20 5"), empty = "20 4"
 CRON_AT=
 # image of the bagel CLI that builds the JSONLDs, with its version
-BAGEL_IMAGE=neurobagel/bagelcli:v0.11.7
+BAGEL_IMAGE=neurobagel/bagelcli:v0.12.0
 # neurobagel/api image tag
 NB_NAPI_TAG=v0.12.1
 
